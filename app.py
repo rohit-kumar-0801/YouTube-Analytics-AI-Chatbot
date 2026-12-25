@@ -3,6 +3,8 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 from google import genai
+import time
+from google.genai import errors
 
 # Page configuration
 st.set_page_config(
@@ -223,29 +225,29 @@ if question:
 
     with st.chat_message("assistant"):
 
-        with st.spinner("Gemini is analyzing your data..."):
+        
+with st.spinner("Gemini is analyzing your data..."):
 
-            try:
-                response = client.models.generate_content(
-                    model="gemini-3.8-flash",
-                    contents=prompt
-                )
+    answer = None
 
-                answer = response.text or "No response received."
+    for attempt in range(2):
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=prompt
+            )
 
-            except Exception as e:
-                answer = f"Gemini API error: {e}"
+            answer = response.text or "No response received."
+            break
 
-            st.write(answer)
+        except Exception as e:
+            error_message = str(e)
 
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": answer
-    })
+            if "503" in error_message and attempt == 0:
+                time.sleep(3)
+                continue
 
-# Clear chat history
-if st.button("Clear Chat"):
-    st.session_state.messages = []
-    st.rerun()
+            answer = f"Gemini temporarily unavailable: {error_message}"
 
-st.caption("YouTube Analytics AI Assistant | Powered by Gemini")
+    if answer is None:
+        answer = "Please try again later."
