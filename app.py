@@ -207,8 +207,7 @@ if question:
 
     
 with st.chat_message("assistant"):
-
-    q = question.lower()
+    q = str(question or "").lower()
     local_answers = []
 
     if any(word in q for word in ["view", "views"]):
