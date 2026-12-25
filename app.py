@@ -205,26 +205,36 @@ if question:
         "content": question
     })
 
-    with st.chat_message("user"):
-        st.write(question)
+    
+with st.chat_message("assistant"):
 
-    # Include recent conversation
-    history = "\n".join(
-        f"{m['role']}: {m['content']}"
-        for m in st.session_state.messages[-8:]
-    )
+    q = question.lower()
+    local_answers = []
 
-    prompt = f"""
-    {channel_context}
+    if any(word in q for word in ["view", "views"]):
+        local_answers.append(f"Total Views: {total_views:,}")
 
-    CONVERSATION:
-    {history}
+    if any(word in q for word in ["like", "likes"]):
+        local_answers.append(f"Total Likes: {total_likes:,}")
 
-    Answer the latest user question.
-    """
+    if any(word in q for word in ["comment", "comments"]):
+        local_answers.append(f"Total Comments: {total_comments:,}")
 
-    with st.chat_message("assistant"):
-        
+    if any(word in q for word in ["video", "videos"]):
+        local_answers.append(f"Total Videos: {total_videos:,}")
+
+    if "engagement" in q:
+        local_answers.append(f"Engagement Rate: {engagement:.2f}%")
+
+    if "revenue" in q or "income" in q:
+        local_answers.append(
+            f"Estimated Revenue: ₹{revenue:,.2f} (illustrative estimate)"
+        )
+
+    if local_answers:
+        answer = "\n".join(local_answers)
+
+    else:
         with st.spinner("Gemini is analyzing your data..."):
             answer = None
 
@@ -234,7 +244,6 @@ if question:
                         model="gemini-3.8-flash",
                         contents=prompt
                     )
-
                     answer = response.text or "No response received."
                     break
 
@@ -250,5 +259,4 @@ if question:
             if answer is None:
                 answer = "Please try again later."
 
-            st.write(answer)
-
+    st.write(answer)
