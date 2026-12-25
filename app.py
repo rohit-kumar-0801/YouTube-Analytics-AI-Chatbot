@@ -157,6 +157,10 @@ if question:
 
     if "views" in q:
         answer = f"Recorded views: {total_views:,}"
+    if "how many videos" in q or "total videos" in q or "video count" in q:
+        answer = f"Total videos: {total_videos:,}"
+
+elif "views" in q:
 
     elif "likes" in q:
         answer = f"Total likes: {total_likes:,}"
