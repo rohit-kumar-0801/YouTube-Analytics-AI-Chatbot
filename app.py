@@ -198,6 +198,7 @@ question = st.chat_input(
     "Ask Gemini about your YouTube channel..."
 )
 
+
 if question:
 
     st.session_state.messages.append({
@@ -205,57 +206,74 @@ if question:
         "content": question
     })
 
-    
-with st.chat_message("assistant"):
-    q = str(question or "").lower()
-    local_answers = []
+    prompt = f"""
+    {channel_context}
 
-    if any(word in q for word in ["view", "views"]):
-        local_answers.append(f"Total Views: {total_views:,}")
+    User question: {question}
 
-    if any(word in q for word in ["like", "likes"]):
-        local_answers.append(f"Total Likes: {total_likes:,}")
+    Answer clearly using the supplied channel analytics.
+    Do not invent statistics.
+    """
 
-    if any(word in q for word in ["comment", "comments"]):
-        local_answers.append(f"Total Comments: {total_comments:,}")
+    with st.chat_message("user"):
+        st.write(question)
 
-    if any(word in q for word in ["video", "videos"]):
-        local_answers.append(f"Total Videos: {total_videos:,}")
+    with st.chat_message("assistant"):
 
-    if "engagement" in q:
-        local_answers.append(f"Engagement Rate: {engagement:.2f}%")
+        q = question.lower()
+        local_answers = []
 
-    if "revenue" in q or "income" in q:
-        local_answers.append(
-            f"Estimated Revenue: ₹{revenue:,.2f} (illustrative estimate)"
-        )
+        if "view" in q:
+            local_answers.append(f"Total Views: {total_views:,}")
 
-    if local_answers:
-        answer = "\n".join(local_answers)
+        if "like" in q:
+            local_answers.append(f"Total Likes: {total_likes:,}")
 
-    else:
-        with st.spinner("Gemini is analyzing your data..."):
-            answer = None
+        if "comment" in q:
+            local_answers.append(f"Total Comments: {total_comments:,}")
 
-            for attempt in range(2):
-                try:
-                    response = client.models.generate_content(
-                        model="gemini-3.8-flash",
-                        contents=prompt
-                    )
-                    answer = response.text or "No response received."
-                    break
+        if "video" in q:
+            local_answers.append(f"Total Videos: {total_videos:,}")
 
-                except Exception as e:
-                    error_message = str(e)
+        if "engagement" in q:
+            local_answers.append(f"Engagement Rate: {engagement:.2f}%")
 
-                    if "503" in error_message and attempt == 0:
-                        time.sleep(3)
-                        continue
+        if "revenue" in q or "income" in q:
+            local_answers.append(
+                f"Estimated Revenue: ₹{revenue:,.2f} (illustrative estimate)"
+            )
 
-                    answer = f"Gemini API error: {error_message}"
+        if local_answers:
+            answer = "\n".join(local_answers)
 
-            if answer is None:
-                answer = "Please try again later."
+        else:
+            with st.spinner("Gemini is analyzing your data..."):
+                answer = None
 
-    st.write(answer)
+                for attempt in range(2):
+                    try:
+                        response = client.models.generate_content(
+                            model="gemini-3.8-flash",
+                            contents=prompt
+                        )
+                        answer = response.text or "No response received."
+                        break
+
+                    except Exception as e:
+                        error_message = str(e)
+
+                        if "503" in error_message and attempt == 0:
+                            time.sleep(3)
+                            continue
+
+                        answer = f"Gemini API error: {error_message}"
+
+                if answer is None:
+                    answer = "Please try again later."
+
+        st.write(answer)
+
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": answer
+    })
