@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from google import genai
 
 # Page configuration
 st.set_page_config(
@@ -131,67 +132,120 @@ if "category_name" in df.columns:
 
     st.plotly_chart(fig3, use_container_width=True)
 
-# Chatbot
+# Gemini AI Analytics Chatbot
 st.divider()
-st.header("AI Analytics Chatbot")
+st.header("🤖 Gemini AI Analytics Chatbot")
+st.caption("Ask questions about your YouTube channel using Gemini AI.")
 
-st.caption("Ask questions about the selected channel.")
+# Connect to Gemini
+try:
+    client = genai.Client(
+        api_key=st.secrets["gemini"]["api_key"]
+    )
+    st.success("Gemini AI is ready!")
 
+except Exception as e:
+    st.error(f"Gemini connection error: {e}")
+    st.stop()
+
+# Initialize chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+# Display chat history
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
+# Prepare top video information
+top_rows = channel_data.nlargest(5, "views")
 
+video_summary = "\n".join(
+    f"{row['title']} - Views: {row['views']:,}"
+    for _, row in top_rows.iterrows()
+)
 
-question = st.chat_input("Ask about your YouTube channel...")
+# Channel context
+channel_context = f"""
+You are a professional YouTube Analytics AI Assistant.
+
+Selected Channel: {selected_channel}
+
+CHANNEL PERFORMANCE:
+Total Videos: {total_videos:,}
+Total Views: {total_views:,}
+Total Likes: {total_likes:,}
+Total Comments: {total_comments:,}
+Engagement Rate: {engagement:.2f}%
+Estimated Revenue: ₹{revenue:,.2f}
+Assumed RPM: ₹{rpm:,.2f}
+
+TOP VIDEOS:
+{video_summary}
+
+YOUR TASK:
+1. Answer questions using the supplied analytics.
+2. Explain business insights clearly.
+3. Recommend ways to improve channel performance.
+4. Never invent statistics.
+5. Explain revenue is illustrative, not actual income.
+"""
+
+# Chat input
+question = st.chat_input(
+    "Ask Gemini about your YouTube channel..."
+)
 
 if question:
+
     st.session_state.messages.append({
         "role": "user",
         "content": question
     })
 
-    q = question.lower()
+    with st.chat_message("user"):
+        st.write(question)
 
-    if "how many videos" in q or "total videos" in q or "video count" in q:
-        answer = f"Total videos: {total_videos:,}"
+    # Include recent conversation
+    history = "\n".join(
+        f"{m['role']}: {m['content']}"
+        for m in st.session_state.messages[-8:]
+    )
 
-    elif "views" in q:
-        answer = f"Recorded views: {total_views:,}"
+    prompt = f"""
+    {channel_context}
 
-    elif "likes" in q:
-        answer = f"Total likes: {total_likes:,}"
+    CONVERSATION:
+    {history}
 
-    elif "comments" in q:
-        answer = f"Total comments: {total_comments:,}"
+    Answer the latest user question.
+    """
 
-    elif "engagement" in q:
-        answer = f"Average engagement: {engagement:.2f}%"
+    with st.chat_message("assistant"):
 
-    elif "video" in q and ("top" in q or "best" in q or "performs" in q):
-        best = channel_data.nlargest(1, "views").iloc[0]
-        answer = (
-            f"Top video: {best['title']}\n\n"
-            f"Views: {best['views']:,}"
-        )
+        with st.spinner("Gemini is analyzing your data..."):
 
-    elif "income" in q or "revenue" in q:
-        answer = (
-            f"Illustrative revenue estimate: ₹{revenue:,.2f}\n"
-            f"Assumed RPM: ₹{rpm:,.2f}"
-        )
+            try:
+                response = client.models.generate_content(
+                    model="gemini-3.8-flash",
+                    contents=prompt
+                )
 
-    else:
-        answer = "Try asking about videos, views, likes, comments or engagement."
+                answer = response.text or "No response received."
+
+            except Exception as e:
+                answer = f"Gemini API error: {e}"
+
+            st.write(answer)
 
     st.session_state.messages.append({
         "role": "assistant",
         "content": answer
     })
 
-    with st.chat_message("assistant"):
-        st.write(answer)
+# Clear chat history
+if st.button("Clear Chat"):
+    st.session_state.messages = []
+    st.rerun()
 
+st.caption("YouTube Analytics AI Assistant | Powered by Gemini")
