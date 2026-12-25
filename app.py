@@ -144,10 +144,11 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
+
+
 question = st.chat_input("Ask about your YouTube channel...")
 
 if question:
-
     st.session_state.messages.append({
         "role": "user",
         "content": question
@@ -155,43 +156,42 @@ if question:
 
     q = question.lower()
 
-if "how many videos" in q or "total videos" in q or "video count" in q:
-    answer = f"Total videos: {total_videos:,}"
+    if "how many videos" in q or "total videos" in q or "video count" in q:
+        answer = f"Total videos: {total_videos:,}"
 
-elif "views" in q:
-    answer = f"Recorded views: {total_views:,}"
+    elif "views" in q:
+        answer = f"Recorded views: {total_views:,}"
 
-elif "likes" in q:
-    answer = f"Total likes: {total_likes:,}"
+    elif "likes" in q:
+        answer = f"Total likes: {total_likes:,}"
 
-elif "comments" in q:
-    answer = f"Total comments: {total_comments:,}"
+    elif "comments" in q:
+        answer = f"Total comments: {total_comments:,}"
 
-elif "engagement" in q:
-    answer = f"Average engagement: {engagement:.2f}%"
+    elif "engagement" in q:
+        answer = f"Average engagement: {engagement:.2f}%"
 
-elif "video" in q and ("top" in q or "best" in q or "performs" in q):
-    best = channel_data.nlargest(1, "views").iloc[0]
-    answer = (
-        f"Top video: {best['title']}\n\n"
-        f"Views: {best['views']:,}"
-    )
+    elif "video" in q and ("top" in q or "best" in q or "performs" in q):
+        best = channel_data.nlargest(1, "views").iloc[0]
+        answer = (
+            f"Top video: {best['title']}\n\n"
+            f"Views: {best['views']:,}"
+        )
 
-elif "income" in q or "revenue" in q:
-    answer = (
-        f"Illustrative revenue estimate: ₹{revenue:,.2f}\n\n"
-        f"Assumed RPM: ₹{rpm:,.2f}. "
-        "This is not actual YouTube income."
-    )
+    elif "income" in q or "revenue" in q:
+        answer = (
+            f"Illustrative revenue estimate: ₹{revenue:,.2f}\n"
+            f"Assumed RPM: ₹{rpm:,.2f}"
+        )
 
-else:
-    answer = (
-        "Try asking about total videos, views, likes, comments, "
-        "engagement, top video or estimated revenue."
-    )
+    else:
+        answer = "Try asking about videos, views, likes, comments or engagement."
 
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": answer
+    })
 
     with st.chat_message("assistant"):
         st.write(answer)
 
-st.caption("YouTube Analytics AI Assistant | Portfolio Project")
