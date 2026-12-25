@@ -224,30 +224,31 @@ if question:
     """
 
     with st.chat_message("assistant"):
-
         
-with st.spinner("Gemini is analyzing your data..."):
+        with st.spinner("Gemini is analyzing your data..."):
+            answer = None
 
-    answer = None
+            for attempt in range(2):
+                try:
+                    response = client.models.generate_content(
+                        model="gemini-3.8-flash",
+                        contents=prompt
+                    )
 
-    for attempt in range(2):
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=prompt
-            )
+                    answer = response.text or "No response received."
+                    break
 
-            answer = response.text or "No response received."
-            break
+                except Exception as e:
+                    error_message = str(e)
 
-        except Exception as e:
-            error_message = str(e)
+                    if "503" in error_message and attempt == 0:
+                        time.sleep(3)
+                        continue
 
-            if "503" in error_message and attempt == 0:
-                time.sleep(3)
-                continue
+                    answer = f"Gemini API error: {error_message}"
 
-            answer = f"Gemini temporarily unavailable: {error_message}"
+            if answer is None:
+                answer = "Please try again later."
 
-    if answer is None:
-        answer = "Please try again later."
+            st.write(answer)
+
