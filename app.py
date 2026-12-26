@@ -319,58 +319,91 @@ If the dataset contains only one video, clearly mention this limitation.
 
     with st.chat_message("assistant"):
 
+        
         q = question.lower()
         local_answers = []
 
-        if "view" in q:
-            local_answers.append(f"Total Views: {total_views:,}")
+        # 1. Top 5 channels
+        if "top" in q and "channel" in q:
+            result = "\n".join(
+                f"{i}. {channel}: {views:,.0f} views"
+                for i, (channel, views) in enumerate(
+                    top_channels.items(), 1
+                )
+            )
+            answer = "Top 5 YouTube Channels by Views:\n" + result
 
-        if "like" in q:
-            local_answers.append(f"Total Likes: {total_likes:,}")
-
-        if "comment" in q:
-            local_answers.append(f"Total Comments: {total_comments:,}")
-
-        if "how many videos" in q or "total videos" in q or "number of videos" in q:
-            local_answers.append(f"Total Videos: {total_videos:,}")
-
-        if "engagement" in q:
-            local_answers.append(f"Engagement Rate: {engagement:.2f}%")
-
-        if "revenue" in q or "income" in q:
-            local_answers.append(
-                f"Estimated Revenue: ₹{revenue:,.2f} (illustrative estimate)"
+        # 2. Category distribution
+        elif "category" in q:
+            category_result = "\n".join(
+                f"{category}: {count:,} videos"
+                for category, count in category_distribution.items()
+            )
+            answer = (
+                "Category-Wise Video Distribution:\n"
+                + category_result
             )
 
-        if local_answers:
-            answer = "\n".join(local_answers)
+        # 3. Total videos
+        elif (
+            "how many videos" in q
+            or "total videos" in q
+            or "number of videos" in q
+        ):
+            answer = f"Total Videos: {total_videos:,}"
 
+        # 4. Engagement
+        elif "engagement" in q:
+            answer = f"Engagement Rate: {engagement:.2f}%"
+
+        # 5. Revenue
+        elif "revenue" in q or "income" in q:
+            answer = (
+                f"Estimated Revenue: ₹{revenue:,.2f} "
+                "(illustrative estimate)"
+            )
+
+        # 6. Total views
+        elif "view" in q:
+            answer = f"Total Views: {total_views:,}"
+
+        # 7. Total likes
+        elif "like" in q:
+            answer = f"Total Likes: {total_likes:,}"
+
+        # 8. Total comments
+        elif "comment" in q:
+            answer = f"Total Comments: {total_comments:,}"
+
+        # 9. Other questions - Gemini AI
         else:
             with st.spinner("Gemini is analyzing your data..."):
-               answer = None
+                answer = None
 
-               for attempt in range(3):
-                try:
-                    response = client.models.generate_content(
-                        model="gemini-3.8-flash",
-                        contents=prompt
-                    )
-                    answer = response.text or "No response received."
-                    break
+                for attempt in range(3):
+                    try:
+                        response = client.models.generate_content(
+                            model="gemini-3.8-flash",
+                            contents=prompt
+                        )
+                        answer = response.text or "No response received."
+                        break
 
-                except Exception as e:
-                      error_message = str(e)
+                    except Exception as e:
+                        error_message = str(e)
 
-                      if "503" in error_message and attempt < 2:
+                        if "503" in error_message and attempt < 2:
                             time.sleep(3 * (attempt + 1))
                             continue
 
-                      answer = f"Gemini API error: {error_message}"
+                        answer = f"Gemini API error: {error_message}"
+                        break
 
                 if answer is None:
                     answer = "Please try again later."
 
         st.write(answer)
+
 
     st.session_state.messages.append({
         "role": "assistant",
