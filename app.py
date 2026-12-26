@@ -21,15 +21,70 @@ def load_data():
     return pd.read_csv(DATA_PATH)
 
 df = load_data()
-st.subheader("Dataset Diagnostics")
 
-st.write("Dataset Shape:", df.shape)
+# Prepare dataset for analytics
+df["views"] = pd.to_numeric(df["views"], errors="coerce").fillna(0)
+df["likes"] = pd.to_numeric(df["likes"], errors="coerce").fillna(0)
+df["comment_count"] = pd.to_numeric(
+    df["comment_count"], errors="coerce"
+).fillna(0)
 
-st.write("Total Rows:", len(df))
+# Convert trending date and retain latest record per video
+df["parsed_date"] = pd.to_datetime(
+    df["trending_date"],
+    format="%y.%d.%m",
+    errors="coerce"
+)
 
-st.write("Available Columns:", df.columns.tolist())
+if df["parsed_date"].notna().any():
+    analytics_df = (
+        df.sort_values("parsed_date")
+        .drop_duplicates("video_id", keep="last")
+    )
+else:
+    analytics_df = df.drop_duplicates("video_id", keep="last")
 
-st.dataframe(df.head(10))
+# Core KPIs
+total_videos = analytics_df["video_id"].nunique()
+total_views = analytics_df["views"].sum()
+total_likes = analytics_df["likes"].sum()
+total_comments = analytics_df["comment_count"].sum()
+
+engagement_rate = (
+    (total_likes + total_comments) / total_views * 100
+    if total_views > 0 else 0
+)
+
+# Top 5 channels
+top_channels = (
+    analytics_df.groupby("channel_title")["views"]
+    .sum()
+    .sort_values(ascending=False)
+    .head(5)
+)
+
+# Category distribution
+category_distribution = (
+    analytics_df["category_name"]
+    .fillna("Unknown")
+    .value_counts()
+)
+
+# Display results
+st.subheader("Dataset Performance")
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Total Videos", f"{total_videos:,}")
+col2.metric("Total Views", f"{total_views:,.0f}")
+col3.metric("Total Likes", f"{total_likes:,.0f}")
+col4.metric("Engagement Rate", f"{engagement_rate:.2f}%")
+
+st.subheader("Top 5 Channels by Views")
+st.bar_chart(top_channels)
+
+st.subheader("Category-Wise Video Distribution")
+st.bar_chart(category_distribution)
 
 # Application title
 st.title("▶️ YouTube Analytics AI Assistant")
