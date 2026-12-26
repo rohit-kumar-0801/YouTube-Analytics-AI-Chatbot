@@ -235,6 +235,13 @@ channel_summary = "\n".join(
     f"{i}. {channel}: {views:,.0f} views"
     for i, (channel, views) in enumerate(top_channels.items(), 1)
 )
+# Prepare top 5 video information
+top_videos = analytics_df.nlargest(5, "views")
+
+video_summary = "\n".join(
+    f"{i}. {row['title']} - Views: {row['views']:,.0f}"
+    for i, (_, row) in enumerate(top_videos.iterrows(), 1)
+)
 
 
 # Channel context
