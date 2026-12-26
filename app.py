@@ -262,19 +262,6 @@ if question:
                   except Exception as e:
                      error_message = str(e)
 
-            
-                for attempt in range(3):
-                    try:
-                      response = client.models.generate_content(
-                        model="gemini-3.8-flash",
-                        contents=prompt
-                    )
-                        answer = response.text or "No response received."
-                        break
-
-                    except Exception as e:
-                        error_message = str(e)
-
                         if "503" in error_message and attempt < 2:
                             time.sleep(3 * (attempt + 1))
                             continue
