@@ -259,14 +259,14 @@ if question:
                     answer = response.text or "No response received."
                     break
 
-                  except Exception as e:
-                     error_message = str(e)
+                   except Exception as e:
+                      error_message = str(e)
 
-                        if "503" in error_message and attempt < 2:
+                      if "503" in error_message and attempt < 2:
                             time.sleep(3 * (attempt + 1))
                             continue
 
-                        answer = f"Gemini API error: {error_message}"
+                      answer = f"Gemini API error: {error_message}"
 
                 if answer is None:
                     answer = "Please try again later."
