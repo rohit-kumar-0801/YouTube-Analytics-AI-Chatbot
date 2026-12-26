@@ -44,11 +44,11 @@ if df["parsed_date"].notna().any():
 else:
     analytics_df = df.drop_duplicates("video_id", keep="last")
 
-# Core KPIs
-total_videos = analytics_df["video_id"].nunique()
-total_views = analytics_df["views"].sum()
-total_likes = analytics_df["likes"].sum()
-total_comments = analytics_df["comment_count"].sum()
+# Dataset-level KPIs
+dataset_total_videos = analytics_df["video_id"].nunique()
+dataset_total_views = analytics_df["views"].sum()
+dataset_total_likes = analytics_df["likes"].sum()
+dataset_total_comments = analytics_df["comment_count"].sum()
 
 engagement_rate = (
     (total_likes + total_comments) / total_views * 100
@@ -245,7 +245,11 @@ video_summary = "\n".join(
 
 
 # Channel context
-channel_context = f"""TOP 5 CHANNELS BY VIEWS:
+channel_context = f"""total_views = int(channel_data["views"].sum())
+total_likes = int(channel_data["likes"].sum())
+total_comments = int(channel_data["comment_count"].sum())
+total_videos = channel_data["video_id"].nunique()
+TOP 5 CHANNELS BY VIEWS:
 {channel_summary}
 You are a professional YouTube Analytics AI Assistant
 Answer the user's exact question using the
