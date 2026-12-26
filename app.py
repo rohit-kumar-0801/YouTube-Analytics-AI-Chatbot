@@ -76,11 +76,10 @@ st.subheader("Dataset Performance")
 
 col1, col2, col3, col4 = st.columns(4)
 
-col1.metric("Total Videos", f"{total_videos:,}")
-col2.metric("Total Views", f"{total_views:,.0f}")
-col3.metric("Total Likes", f"{total_likes:,.0f}")
+col1.metric("Total Videos", f"{dataset_total_videos:,}")
+col2.metric("Total Views", f"{dataset_total_views:,.0f}")
+col3.metric("Total Likes", f"{dataset_total_likes:,.0f}")
 col4.metric("Engagement Rate", f"{engagement_rate:.2f}%")
-
 st.subheader("Top 5 Channels by Views")
 st.bar_chart(top_channels)
 
@@ -246,13 +245,18 @@ video_summary = "\n".join(
 
 
 # Channel context
-channel_context = f"""total_views = int(channel_data["views"].sum())
-total_likes = int(channel_data["likes"].sum())
-total_comments = int(channel_data["comment_count"].sum())
-total_videos = channel_data["video_id"].nunique()
+channel_context = f"""
+DATA SCOPE:
+- Dataset-level analytics cover all unique videos.
+- Selected-channel analytics cover only {selected_channel}.
+- Category distribution and top channel rankings are dataset-level.
+- Clearly distinguish these metrics in every report.
+
 TOP 5 CHANNELS BY VIEWS:
 {channel_summary}
-You are a professional YouTube Analytics AI Assistant
+
+You are a professional YouTube Analytics AI Assistant.
+
 Answer the user's exact question using the
 provided dataset information.
 
@@ -285,6 +289,7 @@ YOUR TASK:
 4. Never invent statistics.
 5. Explain revenue is illustrative, not actual income.
 """
+
 
 # Chat input
 question = st.chat_input(
