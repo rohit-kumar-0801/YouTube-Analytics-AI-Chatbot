@@ -173,7 +173,7 @@ Configure your Gemini API key securely using Streamlit secrets.
 Create `.streamlit/secrets.toml`:
 
 ```toml
-GOOGLE_API_KEY = "your_api_key_here"
+GOOGLE_API_KEY = "API_Key"
 ```
 
 Ensure that the application reads the key using the matching configuration name.
