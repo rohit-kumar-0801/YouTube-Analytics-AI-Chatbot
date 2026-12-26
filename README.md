@@ -208,10 +208,26 @@ The application has been tested for:
 - Automated PDF business reports
 - Advanced competitor analysis
 - Real-time YouTube Data API integration
+## 📸 Project Screenshots
+
+### 1. Top 5 YouTube Channels
+![Top Channels](screenshots/top_channels.png)
+
+### 2. Executive Summary
+![Executive Summary](screenshots/executive_summary.png)
+
+### 3. KPI Analysis
+![KPI Analysis](screenshots/kpi_analysis.png)
+
+### 4. Business Findings
+![Business Findings](screenshots/business_findings.png)
+
+### 5. Business Recommendations
+![Recommendations](screenshots/recommendations.png)
 
 ## 👨‍💻 Author
 
-**Rohit Kumar**
+** Dadi Rohit Kumar **
 
 MBA – Business Analytics
 
