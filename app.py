@@ -223,17 +223,34 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
-# Prepare top video information
-top_rows = channel_data.nlargest(5, "views")
-
-video_summary = "\n".join(
-    f"{row['title']} - Views: {row['views']:,}"
-    for _, row in top_rows.iterrows()
+# Prepare top 5 channel information
+top_channels = (
+    analytics_df.groupby("channel_title")["views"]
+    .sum()
+    .sort_values(ascending=False)
+    .head(5)
 )
 
+channel_summary = "\n".join(
+    f"{i}. {channel}: {views:,.0f} views"
+    for i, (channel, views) in enumerate(top_channels.items(), 1)
+)
+
+
 # Channel context
-channel_context = f"""
-You are a professional YouTube Analytics AI Assistant.
+channel_context = f"""TOP 5 CHANNELS BY VIEWS:
+{channel_summary}
+You are a professional YouTube Analytics AI Assistant
+Answer the user's exact question using the
+provided dataset information.
+
+If asked for top 5 channels, display all five
+channel names and their view counts.
+
+Do not return total views alone when the user
+asks for a channel ranking.
+
+Use actual dataset values. Never invent results.
 
 Selected Channel: {selected_channel}
 
