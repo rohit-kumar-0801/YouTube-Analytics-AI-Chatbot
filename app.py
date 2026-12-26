@@ -21,6 +21,15 @@ def load_data():
     return pd.read_csv(DATA_PATH)
 
 df = load_data()
+st.subheader("Dataset Diagnostics")
+
+st.write("Dataset Shape:", df.shape)
+
+st.write("Total Rows:", len(df))
+
+st.write("Available Columns:", df.columns.tolist())
+
+st.dataframe(df.head(10))
 
 # Application title
 st.title("▶️ YouTube Analytics AI Assistant")
