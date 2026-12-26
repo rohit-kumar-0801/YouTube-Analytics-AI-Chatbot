@@ -51,8 +51,9 @@ dataset_total_likes = analytics_df["likes"].sum()
 dataset_total_comments = analytics_df["comment_count"].sum()
 
 engagement_rate = (
-    (total_likes + total_comments) / total_views * 100
-    if total_views > 0 else 0
+    (dataset_total_likes + dataset_total_comments)
+    / dataset_total_views * 100
+    if dataset_total_views > 0 else 0
 )
 
 # Top 5 channels
