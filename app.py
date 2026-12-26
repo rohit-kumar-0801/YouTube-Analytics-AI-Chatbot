@@ -232,7 +232,7 @@ if question:
         if "comment" in q:
             local_answers.append(f"Total Comments: {total_comments:,}")
 
-        if "video" in q:
+        if "how many videos" in q or "total videos" in q or "number of videos" in q:
             local_answers.append(f"Total Videos: {total_videos:,}")
 
         if "engagement" in q:
